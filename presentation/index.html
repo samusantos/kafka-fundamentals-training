@@ -1,0 +1,650 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kafka Fundamentals</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@4.6.1/dist/reveal.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@4.6.1/dist/theme/black.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@4.6.1/plugin/highlight/monokai.css">
+    <style>
+        :root {
+            --r-heading-font: 'Source Sans Pro', Helvetica, sans-serif;
+        }
+        .reveal pre {
+            font-size: 0.55em;
+            width: 100%;
+        }
+        .reveal pre code {
+            max-height: 500px;
+            padding: 15px;
+        }
+        .reveal .diagram {
+            font-size: 0.50em;
+            line-height: 1.4;
+            background: #1a1a2e;
+            padding: 20px;
+            border-radius: 8px;
+            display: inline-block;
+            text-align: left;
+        }
+        .reveal .highlight-orange { color: #e67e22; }
+        .reveal .highlight-green  { color: #2ecc71; }
+        .reveal .highlight-blue   { color: #3498db; }
+        .reveal .highlight-red    { color: #e74c3c; }
+        .reveal .highlight-yellow { color: #f1c40f; }
+        .reveal .small { font-size: 0.7em; }
+        .reveal .left { text-align: left; }
+        .reveal table { margin: 0 auto; }
+        .reveal table td, .reveal table th {
+            font-size: 0.7em;
+            padding: 8px 16px;
+        }
+        .reveal .section-title h2 {
+            font-size: 2em;
+            color: #3498db;
+        }
+        .reveal .section-title p {
+            color: #7f8c8d;
+            font-size: 0.8em;
+        }
+    </style>
+</head>
+<body>
+<div class="reveal">
+<div class="slides">
+
+    <!-- ============================================ -->
+    <!-- TITLE -->
+    <!-- ============================================ -->
+    <section>
+        <h1>Kafka Fundamentals</h1>
+        <p class="small" style="color: #7f8c8d;">A 3-hour crash course</p>
+        <br>
+        <p class="small">
+            <span class="highlight-blue">Theory</span> (1h30) +
+            <span class="highlight-green">Hands-on</span> (1h30)
+        </p>
+    </section>
+
+    <!-- ============================================ -->
+    <!-- AGENDA -->
+    <!-- ============================================ -->
+    <section>
+        <h2>Agenda</h2>
+        <div class="left">
+            <p><span class="highlight-blue">Part 1 &mdash; Theory</span></p>
+            <ol>
+                <li class="fragment">What is Kafka &amp; Why use it</li>
+                <li class="fragment">High Level Architecture</li>
+                <li class="fragment">Producers</li>
+                <li class="fragment">Consumers</li>
+                <li class="fragment">Consumer Groups</li>
+            </ol>
+            <br><br>
+            <p class="fragment"><span class="highlight-green">Part 2 &mdash; Hands-on Workshop</span></p>
+            <ul>
+                <li class="fragment">Kafka CLI tools</li>
+                <li class="fragment">Build a Producer &amp; Consumer in Java</li>
+            </ul>
+        </div>
+    </section>
+
+    <!-- ============================================ -->
+    <!-- WHAT IS KAFKA -->
+    <!-- ============================================ -->
+    <section>
+        <section class="section-title">
+            <h2>What is Apache Kafka?</h2>
+        </section>
+
+        <section>
+            <h3>What is Apache Kafka?</h3>
+            <ul>
+                <li class="fragment">A <strong class="highlight-orange">distributed event streaming platform</strong></li>
+                <li class="fragment">Originally developed at <strong>LinkedIn</strong> (2010), open-sourced in 2011</li>
+                <li class="fragment">Now maintained by <strong>Confluent</strong> and the Apache Software Foundation</li>
+                <li class="fragment">Designed for <strong>high throughput</strong>, <strong>fault tolerance</strong>, and <strong>horizontal scalability</strong></li>
+            </ul>
+        </section>
+
+        <section>
+            <h3>Why Kafka?</h3>
+            <table>
+                <tr>
+                    <td class="highlight-orange">Messaging</td>
+                    <td>Decouple producers from consumers</td>
+                </tr>
+                <tr class="fragment">
+                    <td class="highlight-orange">Activity Tracking</td>
+                    <td>Clickstreams, page views, searches</td>
+                </tr>
+                <tr class="fragment">
+                    <td class="highlight-orange">Log Aggregation</td>
+                    <td>Centralize logs from multiple services</td>
+                </tr>
+                <tr class="fragment">
+                    <td class="highlight-orange">Stream Processing</td>
+                    <td>Real-time data transformations</td>
+                </tr>
+                <tr class="fragment">
+                    <td class="highlight-orange">Event Sourcing</td>
+                    <td>Store state changes as events</td>
+                </tr>
+            </table>
+        </section>
+
+        <section>
+            <h3>Before Kafka vs After Kafka</h3>
+            <div class="fragment">
+                <p class="small">Point-to-point &mdash; every system talks to every other</p>
+                <pre class="diagram">
+  Service A ──────► Service B
+      │  ╲              │
+      │   ╲             │
+      ▼    ╲            ▼
+  Service C  ──► Service D
+                </pre>
+            </div>
+            <div class="fragment">
+                <p class="small">With Kafka &mdash; a central nervous system</p>
+                <pre class="diagram">
+  Service A ──┐          ┌──► Service C
+              │          │
+  Service B ──┼── <span class="highlight-orange">KAFKA</span> ─┤
+              │          │
+  Service D ──┘          └──► Service E
+                </pre>
+            </div>
+        </section>
+    </section>
+
+    <!-- ============================================ -->
+    <!-- HIGH LEVEL ARCHITECTURE -->
+    <!-- ============================================ -->
+    <section>
+        <section class="section-title">
+            <h2>High Level Architecture</h2>
+        </section>
+
+        <section>
+            <h3>Cluster Overview</h3>
+            <pre class="diagram">
+                     ┌─────────────────────────────────────────┐
+                     │           <span class="highlight-blue">Kafka Cluster</span>                 │
+  ┌──────────┐       │                                         │       ┌──────────┐
+  │<span class="highlight-green">Producer 1</span>│──────►│  ┌────────┐ ┌────────┐ ┌────────┐    │──────►│<span class="highlight-orange">Consumer 1</span>│
+  └──────────┘       │  │Broker 1 │ │Broker 2 │ │Broker 3 │    │       └──────────┘
+                     │  └────────┘ └────────┘ └────────┘    │
+  ┌──────────┐       │                                         │       ┌──────────┐
+  │<span class="highlight-green">Producer 2</span>│──────►│          Topics &amp; Partitions             │──────►│<span class="highlight-orange">Consumer 2</span>│
+  └──────────┘       │                                         │       └──────────┘
+                     └─────────────────────────────────────────┘
+            </pre>
+        </section>
+
+        <section>
+            <h3>Brokers</h3>
+            <ul>
+                <li class="fragment">A <strong>broker</strong> is a Kafka server that stores and serves messages</li>
+                <li class="fragment">Each broker is identified by a <strong>unique numeric ID</strong></li>
+                <li class="fragment">Each broker contains <strong>certain topic partitions</strong> (not all data)</li>
+                <li class="fragment">Connecting to any broker (<strong>bootstrap broker</strong>) gives you access to the entire cluster</li>
+                <li class="fragment">A typical production cluster has <strong>3+ brokers</strong></li>
+            </ul>
+        </section>
+
+        <section>
+            <h3>Topics</h3>
+            <ul>
+                <li class="fragment">A <strong>named channel</strong> to which messages are published</li>
+                <li class="fragment">Similar to a <strong>table</strong> in a database</li>
+                <li class="fragment">Identified by name (e.g. <code>orders</code>, <code>payments</code>, <code>user-events</code>)</li>
+                <li class="fragment">Split into <strong>partitions</strong> for parallelism</li>
+                <li class="fragment">Data is kept for a configurable <strong>retention period</strong> (default: 7 days)</li>
+            </ul>
+        </section>
+
+        <section>
+            <h3>Partitions</h3>
+            <pre class="diagram">
+  Topic: <span class="highlight-blue">transactions</span>
+
+  Partition 0:  │<span class="highlight-green"> 0 </span>│<span class="highlight-green"> 1 </span>│<span class="highlight-green"> 2 </span>│<span class="highlight-green"> 3 </span>│<span class="highlight-green"> 4 </span>│<span class="highlight-green"> 5 </span>│<span class="highlight-green"> 6 </span>│<span class="highlight-green"> 7 </span>│       ──► writes
+
+  Partition 1:  │<span class="highlight-orange"> 0 </span>│<span class="highlight-orange"> 1 </span>│<span class="highlight-orange"> 2 </span>│<span class="highlight-orange"> 3 </span>│<span class="highlight-orange"> 4 </span>│                   ──► writes
+
+  Partition 2:  │<span class="highlight-blue"> 0 </span>│<span class="highlight-blue"> 1 </span>│<span class="highlight-blue"> 2 </span>│<span class="highlight-blue"> 3 </span>│<span class="highlight-blue"> 4 </span>│<span class="highlight-blue"> 5 </span>│<span class="highlight-blue"> 6 </span>│           ──► writes
+            </pre>
+            <ul>
+                <li class="fragment">Each partition is an <strong>ordered, immutable</strong> sequence of messages</li>
+                <li class="fragment">Messages are <strong>appended</strong> &mdash; never modified or deleted (until retention)</li>
+                <li class="fragment">Order is guaranteed <strong>only within a partition</strong></li>
+            </ul>
+        </section>
+
+        <section>
+            <h3>Offsets</h3>
+            <pre class="diagram">
+  Partition 0:  │ 0 │ 1 │ 2 │ 3 │ 4 │ 5 │ 6 │ 7 │
+                                          <span class="highlight-orange">▲</span>
+                                          <span class="highlight-orange">│</span>
+                                   <span class="highlight-orange">current offset</span>
+            </pre>
+            <ul>
+                <li class="fragment">An <strong>offset</strong> is a unique sequential ID for each message in a partition</li>
+                <li class="fragment">Offsets are <strong>immutable</strong> &mdash; they never change</li>
+                <li class="fragment">Offsets only have meaning <strong>within a specific partition</strong></li>
+                <li class="fragment">Consumers track their position using offsets</li>
+            </ul>
+        </section>
+
+        <section>
+            <h3>Replication</h3>
+            <pre class="diagram">
+  Topic: orders (replication factor = 3)
+
+  <span class="highlight-blue">Broker 1</span>          <span class="highlight-green">Broker 2</span>          <span class="highlight-orange">Broker 3</span>
+  ┌───────────┐    ┌───────────┐    ┌───────────┐
+  │ P0 <span class="highlight-red">LEADER</span> │    │ P0 follow │    │ P0 follow │
+  │ P1 follow │    │ P1 <span class="highlight-red">LEADER</span> │    │ P1 follow │
+  │ P2 follow │    │ P2 follow │    │ P2 <span class="highlight-red">LEADER</span> │
+  └───────────┘    └───────────┘    └───────────┘
+            </pre>
+            <ul>
+                <li class="fragment">Each partition has one <strong class="highlight-red">leader</strong> and N-1 <strong>followers</strong></li>
+                <li class="fragment"><strong>Producers and consumers</strong> only talk to the leader</li>
+                <li class="fragment">Followers replicate the leader's data (<strong>ISR</strong> &mdash; In-Sync Replicas)</li>
+                <li class="fragment">If the leader goes down, a follower is <strong>elected</strong> as the new leader</li>
+            </ul>
+        </section>
+
+        <section>
+            <h3>ZooKeeper &amp; KRaft</h3>
+            <ul>
+                <li class="fragment"><strong>ZooKeeper</strong> (legacy): manages broker metadata, leader election, configuration</li>
+                <li class="fragment"><strong>KRaft</strong> (Kafka Raft): new built-in consensus mechanism</li>
+                <li class="fragment">KRaft removes the ZooKeeper dependency &mdash; simpler operations</li>
+                <li class="fragment">ZooKeeper deprecated since Kafka 3.5, removed in Kafka 4.0</li>
+            </ul>
+            <br><br>
+            <p class="fragment small" style="color:#7f8c8d;">
+                Our hands-on uses ZooKeeper for simplicity, but KRaft is the future.
+            </p>
+        </section>
+    </section>
+
+    <!-- ============================================ -->
+    <!-- PRODUCERS -->
+    <!-- ============================================ -->
+    <section>
+        <section class="section-title">
+            <h2>Producers</h2>
+        </section>
+
+        <section>
+            <h3>Producer Overview</h3>
+            <pre class="diagram">
+  ┌──────────┐         ┌──────────────────────┐
+  │          │  send() │  Kafka Broker         │
+  │ Producer │────────►│  ┌────────────────┐   │
+  │          │         │  │ Topic Partition │   │
+  └──────────┘         │  └────────────────┘   │
+                       └──────────────────────┘
+            </pre>
+            <ul>
+                <li class="fragment">Producers <strong>write data</strong> to topics</li>
+                <li class="fragment">Automatically know <strong>which broker and partition</strong> to write to</li>
+                <li class="fragment">In case of broker failures, producers <strong>automatically recover</strong></li>
+            </ul>
+        </section>
+
+        <section>
+            <h3>Message Anatomy</h3>
+            <pre class="diagram">
+  ┌─────────────────────────────────────┐
+  │          <span class="highlight-orange">Kafka Message</span>               │
+  ├─────────────────────────────────────┤
+  │  <span class="highlight-blue">Key</span>        (optional)    → bytes   │
+  │  <span class="highlight-green">Value</span>      (required)    → bytes   │
+  │  Timestamp  (auto/manual) → long    │
+  │  Headers    (optional)    → K/V     │
+  └─────────────────────────────────────┘
+            </pre>
+            <ul>
+                <li class="fragment">The <strong class="highlight-blue">key</strong> determines the target partition</li>
+                <li class="fragment">The <strong class="highlight-green">value</strong> is the actual data payload</li>
+                <li class="fragment">Both key and value are <strong>byte arrays</strong></li>
+            </ul>
+        </section>
+
+        <section>
+            <h3>Serialization</h3>
+            <p class="left">Kafka only stores <strong>bytes</strong> &mdash; producers must serialize data:</p>
+            <pre><code class="java" data-trim>
+Properties props = new Properties();
+
+props.put(ProducerConfig.KEY_SERIALIZER_CLASS_CONFIG,
+    StringSerializer.class.getName());
+
+props.put(ProducerConfig.VALUE_SERIALIZER_CLASS_CONFIG,
+    StringSerializer.class.getName());
+            </code></pre>
+            <p class="fragment small left">Common serializers: <code>String</code>, <code>Integer</code>, <code>Long</code>,
+                <code>JSON</code>, <code>Avro</code>, <code>Protobuf</code></p>
+        </section>
+
+        <section>
+            <h3>Partitioning Strategy</h3>
+            <pre class="diagram">
+  Key = null  →  <span class="highlight-orange">Round Robin / Sticky</span> (distributes evenly)
+
+  Key ≠ null  →  <span class="highlight-green">hash(key) % num_partitions</span> (deterministic)
+            </pre>
+            <ul>
+                <li class="fragment">Same key <strong>always goes to the same partition</strong></li>
+                <li class="fragment">This guarantees <strong>ordering per key</strong></li>
+                <li class="fragment">Example: all events for <code>account-123</code> go to the same partition</li>
+            </ul>
+        </section>
+
+        <section>
+            <h3>Acknowledgments (acks)</h3>
+            <table>
+                <thead>
+                    <tr><th>Setting</th><th>Behavior</th><th>Trade-off</th></tr>
+                </thead>
+                <tbody>
+                    <tr class="fragment">
+                        <td><code class="highlight-red">acks=0</code></td>
+                        <td>Fire and forget</td>
+                        <td>Fastest, possible data loss</td>
+                    </tr>
+                    <tr class="fragment">
+                        <td><code class="highlight-orange">acks=1</code></td>
+                        <td>Leader acknowledges</td>
+                        <td>Balanced, limited data loss</td>
+                    </tr>
+                    <tr class="fragment">
+                        <td><code class="highlight-green">acks=all</code></td>
+                        <td>All ISR acknowledge</td>
+                        <td>Safest, higher latency</td>
+                    </tr>
+                </tbody>
+            </table>
+            <br>
+            <p class="fragment small">Default in modern Kafka: <code>acks=all</code> + <code>enable.idempotence=true</code></p>
+        </section>
+
+        <section>
+            <h3>Producer Retries &amp; Idempotency</h3>
+            <ul>
+                <li class="fragment">On transient failures, producers <strong>automatically retry</strong></li>
+                <li class="fragment"><code>retries</code> = Integer.MAX_VALUE (default in Kafka 3.x+)</li>
+                <li class="fragment"><code>delivery.timeout.ms</code> = 120000 (2 min upper bound)</li>
+            </ul>
+            <br><br>
+            <div class="fragment">
+                <p><strong class="highlight-green">Idempotent Producer</strong></p>
+                <p class="small">With <code>enable.idempotence=true</code>, Kafka deduplicates retried messages.<br>
+                No duplicates even if the producer retries sending.</p>
+            </div>
+        </section>
+    </section>
+
+    <!-- ============================================ -->
+    <!-- CONSUMERS -->
+    <!-- ============================================ -->
+    <section>
+        <section class="section-title">
+            <h2>Consumers</h2>
+        </section>
+
+        <section>
+            <h3>Consumer Overview</h3>
+            <pre class="diagram">
+  ┌──────────────────────┐         ┌──────────┐
+  │  Kafka Broker         │         │          │
+  │  ┌────────────────┐   │  poll() │ Consumer │
+  │  │ Topic Partition │───┼───────►│          │
+  │  └────────────────┘   │         └──────────┘
+  └──────────────────────┘
+            </pre>
+            <ul>
+                <li class="fragment">Consumers <strong>read data</strong> from topics</li>
+                <li class="fragment">Use a <strong>pull model</strong> (consumers request data, Kafka doesn't push)</li>
+                <li class="fragment">Data is read <strong>in order within each partition</strong></li>
+                <li class="fragment">Automatically know which broker to read from</li>
+            </ul>
+        </section>
+
+        <section>
+            <h3>Deserialization</h3>
+            <p class="left">Consumers must <strong>deserialize</strong> bytes back into objects:</p>
+            <pre><code class="java" data-trim>
+Properties props = new Properties();
+
+props.put(ConsumerConfig.KEY_DESERIALIZER_CLASS_CONFIG,
+    StringDeserializer.class.getName());
+
+props.put(ConsumerConfig.VALUE_DESERIALIZER_CLASS_CONFIG,
+    StringDeserializer.class.getName());
+            </code></pre>
+            <p class="fragment small left">
+                The deserializer must match the serializer used by the producer.
+            </p>
+        </section>
+
+        <section>
+            <h3>The Poll Loop</h3>
+            <pre><code class="java" data-trim>
+consumer.subscribe(List.of("transactions"));
+
+while (true) {
+    ConsumerRecords&lt;String, String&gt; records =
+        consumer.poll(Duration.ofMillis(1000));
+
+    for (ConsumerRecord&lt;String, String&gt; record : records) {
+        log.info("partition={}, offset={}, key={}, value={}",
+            record.partition(), record.offset(),
+            record.key(), record.value());
+    }
+}
+            </code></pre>
+            <ul>
+                <li class="fragment"><code>poll()</code> fetches a batch of messages</li>
+                <li class="fragment">Must be called regularly or the consumer is considered <strong>dead</strong></li>
+                <li class="fragment"><code>max.poll.interval.ms</code> = 5 min (default)</li>
+            </ul>
+        </section>
+
+        <section>
+            <h3>Offset Management</h3>
+            <pre class="diagram">
+  Partition 0:  │ 0 │ 1 │ 2 │ 3 │ 4 │ 5 │ 6 │ 7 │
+                              <span class="highlight-green">▲</span>           <span class="highlight-orange">▲</span>
+                       <span class="highlight-green">committed offset</span>   <span class="highlight-orange">current position</span>
+            </pre>
+            <ul>
+                <li class="fragment"><strong class="highlight-green">Committed offset</strong>: last offset confirmed as processed</li>
+                <li class="fragment"><strong class="highlight-orange">Current position</strong>: where the consumer is reading now</li>
+                <li class="fragment"><code>auto.offset.reset</code>: what to do when there's no committed offset</li>
+            </ul>
+            <table class="fragment">
+                <tr><td><code>earliest</code></td><td>Read from the beginning</td></tr>
+                <tr><td><code>latest</code></td><td>Read only new messages (default)</td></tr>
+                <tr><td><code>none</code></td><td>Throw an exception</td></tr>
+            </table>
+        </section>
+
+        <section>
+            <h3>Auto vs Manual Commit</h3>
+            <div style="display: flex; gap: 40px;">
+                <div class="fragment" style="flex:1;">
+                    <h4 class="highlight-orange">Auto Commit</h4>
+                    <ul class="small">
+                        <li><code>enable.auto.commit=true</code></li>
+                        <li>Commits every 5s (default)</li>
+                        <li>Simple but risk of reprocessing</li>
+                        <li>At-least-once semantics</li>
+                    </ul>
+                </div>
+                <div class="fragment" style="flex:1;">
+                    <h4 class="highlight-green">Manual Commit</h4>
+                    <ul class="small">
+                        <li><code>enable.auto.commit=false</code></li>
+                        <li><code>commitSync()</code> / <code>commitAsync()</code></li>
+                        <li>Full control over when to commit</li>
+                        <li>More complex but safer</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+    </section>
+
+    <!-- ============================================ -->
+    <!-- CONSUMER GROUPS -->
+    <!-- ============================================ -->
+    <section>
+        <section class="section-title">
+            <h2>Consumer Groups</h2>
+        </section>
+
+        <section>
+            <h3>What are Consumer Groups?</h3>
+            <ul>
+                <li class="fragment">A group of consumers that <strong>cooperate</strong> to consume a topic</li>
+                <li class="fragment">Each partition is consumed by <strong>exactly one consumer</strong> in the group</li>
+                <li class="fragment">Enables <strong>horizontal scaling</strong> of consumption</li>
+                <li class="fragment">Identified by a <strong><code>group.id</code></strong></li>
+            </ul>
+        </section>
+
+        <section>
+            <h3>Partition Assignment</h3>
+            <pre class="diagram">
+  Topic: transactions (3 partitions)
+
+  <span class="highlight-blue">1 consumer in group</span>          <span class="highlight-green">2 consumers in group</span>         <span class="highlight-orange">3 consumers in group</span>
+
+  C1 ← P0, P1, P2             C1 ← P0, P1                 C1 ← P0
+                               C2 ← P2                      C2 ← P1
+                                                             C3 ← P2
+            </pre>
+            <br>
+            <pre class="diagram fragment">
+  <span class="highlight-red">4 consumers in group (⚠️)</span>
+
+  C1 ← P0
+  C2 ← P1
+  C3 ← P2
+  C4 ← <span class="highlight-red">IDLE</span>  (more consumers than partitions!)
+            </pre>
+        </section>
+
+        <section>
+            <h3>Rebalancing</h3>
+            <p class="left">A <strong>rebalance</strong> occurs when:</p>
+            <ul>
+                <li class="fragment">A consumer <strong>joins</strong> the group</li>
+                <li class="fragment">A consumer <strong>leaves</strong> the group (or crashes)</li>
+                <li class="fragment">A consumer is considered <strong>dead</strong> (missed heartbeat)</li>
+                <li class="fragment">New partitions are <strong>added</strong> to the topic</li>
+            </ul>
+            <br><br>
+            <p class="fragment small" style="color:#e74c3c;">
+                During a rebalance, consumers <strong>stop reading</strong> briefly.
+            </p>
+        </section>
+
+        <section>
+            <h3>Multiple Consumer Groups</h3>
+            <pre class="diagram">
+  Topic: transactions
+
+  ┌───────────────────────┐     ┌───────────────────────┐
+  │  <span class="highlight-blue">Group: analytics</span>      │     │  <span class="highlight-green">Group: notifications</span>  │
+  │                       │     │                       │
+  │  C1 ← P0   C2 ← P1   │     │  C1 ← P0, P1, P2     │
+  │            C3 ← P2   │     │                       │
+  └───────────────────────┘     └───────────────────────┘
+            </pre>
+            <ul>
+                <li class="fragment">Different groups read <strong>independently</strong></li>
+                <li class="fragment">Each group maintains its <strong>own offsets</strong></li>
+                <li class="fragment">All groups receive <strong>all messages</strong></li>
+            </ul>
+        </section>
+
+        <section>
+            <h3>Key Rules</h3>
+            <ol>
+                <li class="fragment">Max effective consumers = <strong>number of partitions</strong></li>
+                <li class="fragment">One partition → <strong>one consumer per group</strong></li>
+                <li class="fragment">One consumer → <strong>can read multiple partitions</strong></li>
+                <li class="fragment">Different groups → <strong>read independently</strong></li>
+                <li class="fragment">More partitions = <strong>more parallelism</strong></li>
+            </ol>
+        </section>
+    </section>
+
+    <!-- ============================================ -->
+    <!-- SUMMARY & TRANSITION -->
+    <!-- ============================================ -->
+    <section>
+        <section>
+            <h2>Summary</h2>
+            <table>
+                <tr class="fragment">
+                    <td class="highlight-blue">Architecture</td>
+                    <td>Brokers, topics, partitions, offsets, replication</td>
+                </tr>
+                <tr class="fragment">
+                    <td class="highlight-green">Producers</td>
+                    <td>Serialize → partition → send → ack</td>
+                </tr>
+                <tr class="fragment">
+                    <td class="highlight-orange">Consumers</td>
+                    <td>Subscribe → poll → deserialize → commit</td>
+                </tr>
+                <tr class="fragment">
+                    <td class="highlight-red">Consumer Groups</td>
+                    <td>Scale consumption, exclusive partition assignment</td>
+                </tr>
+            </table>
+        </section>
+
+        <section>
+            <h2>Questions?</h2>
+            <br>
+            <p class="small" style="color: #7f8c8d;">Take a break, then we start the hands-on!</p>
+        </section>
+
+        <section>
+            <h3 class="highlight-green">Hands-on Preview</h3>
+            <ol>
+                <li>Start Kafka locally with Docker</li>
+                <li>Explore Kafka CLI tools</li>
+                <li>Build a Transaction Producer in Java</li>
+                <li>Build a Transaction Consumer in Java</li>
+                <li>Experiment with Consumer Groups</li>
+            </ol>
+        </section>
+    </section>
+
+</div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@4.6.1/dist/reveal.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@4.6.1/plugin/highlight/highlight.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@4.6.1/plugin/notes/notes.js"></script>
+<script>
+    Reveal.initialize({
+        hash: true,
+        slideNumber: 'c/t',
+        transition: 'slide',
+        plugins: [RevealHighlight, RevealNotes]
+    });
+</script>
+</body>
+</html>
