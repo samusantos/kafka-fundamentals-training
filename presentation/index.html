@@ -78,8 +78,8 @@
             <br><br>
             <p class="fragment"><span class="highlight-green">Part 2 &mdash; Hands-on Workshop</span></p>
             <ul>
-                <li class="fragment">Kafka CLI tools</li>
                 <li class="fragment">Build a Producer &amp; Consumer in Java</li>
+                <li class="fragment">Kafka CLI tools</li>
             </ul>
         </div>
     </section>
@@ -100,6 +100,48 @@
                 <li class="fragment">Now maintained by <strong>Confluent</strong> and the Apache Software Foundation</li>
                 <li class="fragment">Designed for <strong>high throughput</strong>, <strong>fault tolerance</strong>, and <strong>horizontal scalability</strong></li>
             </ul>
+            <br>
+            <p class="fragment small" style="color: #7f8c8d;">
+                Named after the writer <strong>Franz Kafka</strong>. Jay Kreps, one of the creators,
+                thought it was a cool name for a system optimized for writing.
+            </p>
+        </section>
+
+        <section>
+            <h3>Before Kafka</h3>
+            <p class="small">Point-to-point integrations &mdash; every system talks to every other</p>
+            <pre class="diagram">
+  <span class="highlight-blue">Orders</span> ─────┬──────────┬──────────┬──────────► <span class="highlight-green">Analytics</span>
+              │          │          │
+  <span class="highlight-blue">Payments</span> ───┼────┬─────┼──────────┼──────────► <span class="highlight-green">Notifications</span>
+              │    │     │          │
+  <span class="highlight-blue">Inventory</span> ──┼────┼─────┼────┬─────┼──────────► <span class="highlight-green">Search</span>
+              │    │     │    │     │
+  <span class="highlight-blue">Users</span> ──────┼────┼─────┼────┼─────┼──────────► <span class="highlight-green">Audit Log</span>
+              │    │     │    │     │
+              ▼    ▼     ▼    ▼     ▼
+            <span class="highlight-red">4 sources × 4 targets = up to 16 integrations!</span>
+            <span class="highlight-red">Each with its own protocol, format, and error handling</span>
+            </pre>
+        </section>
+
+        <section>
+            <h3>After Kafka</h3>
+            <p class="small">A <strong class="highlight-orange">central nervous system</strong> decouples everything</p>
+            <pre class="diagram">
+  <span class="highlight-blue">Orders</span> ────────┐                    ┌────────► <span class="highlight-green">Analytics</span>
+                 │                    │
+  <span class="highlight-blue">Payments</span> ──────┤                    ├────────► <span class="highlight-green">Notifications</span>
+                 │    ┌──────────┐    │
+  <span class="highlight-blue">Inventory</span> ─────┼───►│  <span class="highlight-orange">KAFKA</span>   │────┤
+                 │    └──────────┘    │
+  <span class="highlight-blue">Users</span> ─────────┤                    ├────────► <span class="highlight-green">Search</span>
+                 │                    │
+  <span class="highlight-blue">Clickstream</span> ───┘                    └────────► <span class="highlight-green">Audit Log</span>
+
+                <span class="highlight-green">Producers and consumers are fully decoupled</span>
+            <span class="highlight-green">Add new sources or targets without changing existing ones</span>
+            </pre>
         </section>
 
         <section>
@@ -126,30 +168,6 @@
                     <td>Store state changes as events</td>
                 </tr>
             </table>
-        </section>
-
-        <section>
-            <h3>Before Kafka vs After Kafka</h3>
-            <div class="fragment">
-                <p class="small">Point-to-point &mdash; every system talks to every other</p>
-                <pre class="diagram">
-  Service A ──────► Service B
-      │  ╲              │
-      │   ╲             │
-      ▼    ╲            ▼
-  Service C  ──► Service D
-                </pre>
-            </div>
-            <div class="fragment">
-                <p class="small">With Kafka &mdash; a central nervous system</p>
-                <pre class="diagram">
-  Service A ──┐          ┌──► Service C
-              │          │
-  Service B ──┼── <span class="highlight-orange">KAFKA</span> ─┤
-              │          │
-  Service D ──┘          └──► Service E
-                </pre>
-            </div>
         </section>
     </section>
 
@@ -618,9 +636,9 @@ while (true) {
             <h3 class="highlight-green">Hands-on Preview</h3>
             <ol>
                 <li>Start Kafka locally with Docker</li>
-                <li>Explore Kafka CLI tools</li>
                 <li>Build a Transaction Producer in Java</li>
                 <li>Build a Transaction Consumer in Java</li>
+                <li>Explore Kafka CLI tools</li>
                 <li>Experiment with Consumer Groups</li>
             </ol>
         </section>
