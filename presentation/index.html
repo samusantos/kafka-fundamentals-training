@@ -68,13 +68,13 @@
         <h2>Agenda</h2>
         <div class="left">
             <p><span class="highlight-blue">Part 1 &mdash; Theory</span></p>
-            <ol>
+            <ul>
                 <li class="fragment">What is Kafka &amp; Why use it</li>
                 <li class="fragment">High Level Architecture</li>
                 <li class="fragment">Producers</li>
                 <li class="fragment">Consumers</li>
                 <li class="fragment">Consumer Groups</li>
-            </ol>
+            </ul>
             <br><br>
             <p class="fragment"><span class="highlight-green">Part 2 &mdash; Hands-on Workshop</span></p>
             <ul>
@@ -109,39 +109,16 @@
 
         <section>
             <h3>Before Kafka</h3>
-            <p class="small">Point-to-point integrations &mdash; every system talks to every other</p>
-            <pre class="diagram">
-  <span class="highlight-blue">Orders</span> ─────┬──────────┬──────────┬──────────► <span class="highlight-green">Analytics</span>
-              │          │          │
-  <span class="highlight-blue">Payments</span> ───┼────┬─────┼──────────┼──────────► <span class="highlight-green">Notifications</span>
-              │    │     │          │
-  <span class="highlight-blue">Inventory</span> ──┼────┼─────┼────┬─────┼──────────► <span class="highlight-green">Search</span>
-              │    │     │    │     │
-  <span class="highlight-blue">Users</span> ──────┼────┼─────┼────┼─────┼──────────► <span class="highlight-green">Audit Log</span>
-              │    │     │    │     │
-              ▼    ▼     ▼    ▼     ▼
-            <span class="highlight-red">4 sources × 4 targets = up to 16 integrations!</span>
-            <span class="highlight-red">Each with its own protocol, format, and error handling</span>
-            </pre>
+            <div style="display: flex; justify-content: center; align-items: center; gap: 20px;">
+                <img src="assets/before-kafka-1.png" alt="Before Kafka - step 1" style="max-height: 400px; width: 30%; object-fit: contain;">
+                <img class="fragment" src="assets/before-kafka-2.png" alt="Before Kafka - step 2" style="max-height: 400px; width: 30%; object-fit: contain;">
+                <img class="fragment" src="assets/before-kafka-3.png" alt="Before Kafka - step 3" style="max-height: 400px; width: 30%; object-fit: contain;">
+            </div>
         </section>
 
         <section>
             <h3>After Kafka</h3>
-            <p class="small">A <strong class="highlight-orange">central nervous system</strong> decouples everything</p>
-            <pre class="diagram">
-  <span class="highlight-blue">Orders</span> ────────┐                    ┌────────► <span class="highlight-green">Analytics</span>
-                 │                    │
-  <span class="highlight-blue">Payments</span> ──────┤                    ├────────► <span class="highlight-green">Notifications</span>
-                 │    ┌──────────┐    │
-  <span class="highlight-blue">Inventory</span> ─────┼───►│  <span class="highlight-orange">KAFKA</span>   │────┤
-                 │    └──────────┘    │
-  <span class="highlight-blue">Users</span> ─────────┤                    ├────────► <span class="highlight-green">Search</span>
-                 │                    │
-  <span class="highlight-blue">Clickstream</span> ───┘                    └────────► <span class="highlight-green">Audit Log</span>
-
-                <span class="highlight-green">Producers and consumers are fully decoupled</span>
-            <span class="highlight-green">Add new sources or targets without changing existing ones</span>
-            </pre>
+            <img src="assets/after-kafka.png" alt="After Kafka - centralized streaming platform" style="max-height: 500px;">
         </section>
 
         <section>
@@ -181,18 +158,7 @@
 
         <section>
             <h3>Cluster Overview</h3>
-            <pre class="diagram">
-                     ┌─────────────────────────────────────────┐
-                     │           <span class="highlight-blue">Kafka Cluster</span>                 │
-  ┌──────────┐       │                                         │       ┌──────────┐
-  │<span class="highlight-green">Producer 1</span>│──────►│  ┌────────┐ ┌────────┐ ┌────────┐    │──────►│<span class="highlight-orange">Consumer 1</span>│
-  └──────────┘       │  │Broker 1 │ │Broker 2 │ │Broker 3 │    │       └──────────┘
-                     │  └────────┘ └────────┘ └────────┘    │
-  ┌──────────┐       │                                         │       ┌──────────┐
-  │<span class="highlight-green">Producer 2</span>│──────►│          Topics &amp; Partitions             │──────►│<span class="highlight-orange">Consumer 2</span>│
-  └──────────┘       │                                         │       └──────────┘
-                     └─────────────────────────────────────────┘
-            </pre>
+            <img src="assets/cluster-overview.png" alt="Kafka Cluster Overview" style="max-height: 500px;">
         </section>
 
         <section>
@@ -202,7 +168,6 @@
                 <li class="fragment">Each broker is identified by a <strong>unique numeric ID</strong></li>
                 <li class="fragment">Each broker contains <strong>certain topic partitions</strong> (not all data)</li>
                 <li class="fragment">Connecting to any broker (<strong>bootstrap broker</strong>) gives you access to the entire cluster</li>
-                <li class="fragment">A typical production cluster has <strong>3+ brokers</strong></li>
             </ul>
         </section>
 
@@ -219,15 +184,7 @@
 
         <section>
             <h3>Partitions</h3>
-            <pre class="diagram">
-  Topic: <span class="highlight-blue">transactions</span>
-
-  Partition 0:  │<span class="highlight-green"> 0 </span>│<span class="highlight-green"> 1 </span>│<span class="highlight-green"> 2 </span>│<span class="highlight-green"> 3 </span>│<span class="highlight-green"> 4 </span>│<span class="highlight-green"> 5 </span>│<span class="highlight-green"> 6 </span>│<span class="highlight-green"> 7 </span>│       ──► writes
-
-  Partition 1:  │<span class="highlight-orange"> 0 </span>│<span class="highlight-orange"> 1 </span>│<span class="highlight-orange"> 2 </span>│<span class="highlight-orange"> 3 </span>│<span class="highlight-orange"> 4 </span>│                   ──► writes
-
-  Partition 2:  │<span class="highlight-blue"> 0 </span>│<span class="highlight-blue"> 1 </span>│<span class="highlight-blue"> 2 </span>│<span class="highlight-blue"> 3 </span>│<span class="highlight-blue"> 4 </span>│<span class="highlight-blue"> 5 </span>│<span class="highlight-blue"> 6 </span>│           ──► writes
-            </pre>
+            <img src="assets/partitions.png" alt="Kafka Topic Partitions" style="max-height: 350px;">
             <ul>
                 <li class="fragment">Each partition is an <strong>ordered, immutable</strong> sequence of messages</li>
                 <li class="fragment">Messages are <strong>appended</strong> &mdash; never modified or deleted (until retention)</li>
@@ -263,11 +220,11 @@
   │ P2 follow │    │ P2 follow │    │ P2 <span class="highlight-red">LEADER</span> │
   └───────────┘    └───────────┘    └───────────┘
             </pre>
-            <ul>
+            <ul class="small">
                 <li class="fragment">Each partition has one <strong class="highlight-red">leader</strong> and N-1 <strong>followers</strong></li>
                 <li class="fragment"><strong>Producers and consumers</strong> only talk to the leader</li>
                 <li class="fragment">Followers replicate the leader's data (<strong>ISR</strong> &mdash; In-Sync Replicas)</li>
-                <li class="fragment">If the leader goes down, a follower is <strong>elected</strong> as the new leader</li>
+                <li class="fragment">If the leader goes down, a follower is <strong>elected</strong> as new leader</li>
             </ul>
         </section>
 
@@ -296,15 +253,8 @@
 
         <section>
             <h3>Producer Overview</h3>
-            <pre class="diagram">
-  ┌──────────┐         ┌──────────────────────┐
-  │          │  send() │  Kafka Broker         │
-  │ Producer │────────►│  ┌────────────────┐   │
-  │          │         │  │ Topic Partition │   │
-  └──────────┘         │  └────────────────┘   │
-                       └──────────────────────┘
-            </pre>
-            <ul>
+            <img src="assets/producer-overview.png" alt="Producer Overview" style="max-height: 280px;">
+            <ul class="small">
                 <li class="fragment">Producers <strong>write data</strong> to topics</li>
                 <li class="fragment">Automatically know <strong>which broker and partition</strong> to write to</li>
                 <li class="fragment">In case of broker failures, producers <strong>automatically recover</strong></li>
@@ -313,16 +263,15 @@
 
         <section>
             <h3>Message Anatomy</h3>
-            <pre class="diagram">
-  ┌─────────────────────────────────────┐
-  │          <span class="highlight-orange">Kafka Message</span>               │
-  ├─────────────────────────────────────┤
-  │  <span class="highlight-blue">Key</span>        (optional)    → bytes   │
-  │  <span class="highlight-green">Value</span>      (required)    → bytes   │
-  │  Timestamp  (auto/manual) → long    │
-  │  Headers    (optional)    → K/V     │
-  └─────────────────────────────────────┘
-            </pre>
+            <pre class="diagram" style="margin: 0 auto; text-align: center;">
+┌─────────────────────────────────────┐
+│          <span class="highlight-orange">Kafka Message</span>               │
+├─────────────────────────────────────┤
+│  <span class="highlight-blue">Key</span>        (optional)    → bytes   │
+│  <span class="highlight-green">Value</span>      (required)    → bytes   │
+│  Timestamp  (auto/manual) → long    │
+│  Headers    (optional)    → K/V     │
+└─────────────────────────────────────┘</pre>
             <ul>
                 <li class="fragment">The <strong class="highlight-blue">key</strong> determines the target partition</li>
                 <li class="fragment">The <strong class="highlight-green">value</strong> is the actual data payload</li>
@@ -414,15 +363,8 @@ props.put(ProducerConfig.VALUE_SERIALIZER_CLASS_CONFIG,
 
         <section>
             <h3>Consumer Overview</h3>
-            <pre class="diagram">
-  ┌──────────────────────┐         ┌──────────┐
-  │  Kafka Broker         │         │          │
-  │  ┌────────────────┐   │  poll() │ Consumer │
-  │  │ Topic Partition │───┼───────►│          │
-  │  └────────────────┘   │         └──────────┘
-  └──────────────────────┘
-            </pre>
-            <ul>
+            <img src="assets/consumer-overview.png" alt="Consumer Overview" style="max-height: 280px;">
+            <ul class="small">
                 <li class="fragment">Consumers <strong>read data</strong> from topics</li>
                 <li class="fragment">Use a <strong>pull model</strong> (consumers request data, Kafka doesn't push)</li>
                 <li class="fragment">Data is read <strong>in order within each partition</strong></li>
@@ -477,12 +419,12 @@ while (true) {
                               <span class="highlight-green">▲</span>           <span class="highlight-orange">▲</span>
                        <span class="highlight-green">committed offset</span>   <span class="highlight-orange">current position</span>
             </pre>
-            <ul>
+            <ul class="small">
                 <li class="fragment"><strong class="highlight-green">Committed offset</strong>: last offset confirmed as processed</li>
                 <li class="fragment"><strong class="highlight-orange">Current position</strong>: where the consumer is reading now</li>
                 <li class="fragment"><code>auto.offset.reset</code>: what to do when there's no committed offset</li>
             </ul>
-            <table class="fragment">
+            <table class="fragment small">
                 <tr><td><code>earliest</code></td><td>Read from the beginning</td></tr>
                 <tr><td><code>latest</code></td><td>Read only new messages (default)</td></tr>
                 <tr><td><code>none</code></td><td>Throw an exception</td></tr>
@@ -534,24 +476,11 @@ while (true) {
 
         <section>
             <h3>Partition Assignment</h3>
-            <pre class="diagram">
-  Topic: transactions (3 partitions)
-
-  <span class="highlight-blue">1 consumer in group</span>          <span class="highlight-green">2 consumers in group</span>         <span class="highlight-orange">3 consumers in group</span>
-
-  C1 ← P0, P1, P2             C1 ← P0, P1                 C1 ← P0
-                               C2 ← P2                      C2 ← P1
-                                                             C3 ← P2
-            </pre>
-            <br>
-            <pre class="diagram fragment">
-  <span class="highlight-red">4 consumers in group (⚠️)</span>
-
-  C1 ← P0
-  C2 ← P1
-  C3 ← P2
-  C4 ← <span class="highlight-red">IDLE</span>  (more consumers than partitions!)
-            </pre>
+            <div style="display: flex; justify-content: center; align-items: center; gap: 20px;">
+                <img src="assets/partition-assignment-1.png" alt="Partition Assignment - 1 and 2 consumers" style="max-height: 400px; width: 30%; object-fit: contain;">
+                <img class="fragment" src="assets/partition-assignment-2.png" alt="Partition Assignment - 3 consumers" style="max-height: 400px; width: 30%; object-fit: contain;">
+                <img class="fragment" src="assets/partition-assignment-3.png" alt="Partition Assignment - 4 consumers (idle)" style="max-height: 400px; width: 30%; object-fit: contain;">
+            </div>
         </section>
 
         <section>
@@ -571,16 +500,7 @@ while (true) {
 
         <section>
             <h3>Multiple Consumer Groups</h3>
-            <pre class="diagram">
-  Topic: transactions
-
-  ┌───────────────────────┐     ┌───────────────────────┐
-  │  <span class="highlight-blue">Group: analytics</span>      │     │  <span class="highlight-green">Group: notifications</span>  │
-  │                       │     │                       │
-  │  C1 ← P0   C2 ← P1   │     │  C1 ← P0, P1, P2     │
-  │            C3 ← P2   │     │                       │
-  └───────────────────────┘     └───────────────────────┘
-            </pre>
+            <img src="assets/multiple-consumer-groups.png" alt="Multiple Consumer Groups" style="max-height: 350px;">
             <ul>
                 <li class="fragment">Different groups read <strong>independently</strong></li>
                 <li class="fragment">Each group maintains its <strong>own offsets</strong></li>
@@ -590,13 +510,13 @@ while (true) {
 
         <section>
             <h3>Key Rules</h3>
-            <ol>
+            <ul>
                 <li class="fragment">Max effective consumers = <strong>number of partitions</strong></li>
                 <li class="fragment">One partition → <strong>one consumer per group</strong></li>
                 <li class="fragment">One consumer → <strong>can read multiple partitions</strong></li>
                 <li class="fragment">Different groups → <strong>read independently</strong></li>
                 <li class="fragment">More partitions = <strong>more parallelism</strong></li>
-            </ol>
+            </ul>
         </section>
     </section>
 
@@ -634,14 +554,29 @@ while (true) {
 
         <section>
             <h3 class="highlight-green">Hands-on Preview</h3>
-            <ol>
+            <ul>
                 <li>Start Kafka locally with Docker</li>
                 <li>Build a Transaction Producer in Java</li>
                 <li>Build a Transaction Consumer in Java</li>
                 <li>Explore Kafka CLI tools</li>
-                <li>Experiment with Consumer Groups</li>
-            </ol>
+            </ul>
         </section>
+    </section>
+
+    <!-- ============================================ -->
+    <!-- FURTHER READING -->
+    <!-- ============================================ -->
+    <section>
+        <h2>Further Reading</h2>
+        <div class="left small">
+            <ul>
+                <li><a href="https://kafka.apache.org/documentation/" target="_blank">Apache Kafka Official Documentation</a></li>
+                <li><a href="https://developer.confluent.io/" target="_blank">Confluent Developer Portal</a></li>
+                <li><strong>Book:</strong> <em>Kafka: The Definitive Guide</em> &mdash; Narkhede, Shapira &amp; Palino (O'Reilly)</li>
+                <li><a href="https://www.conduktor.io/kafka/what-is-apache-kafka/" target="_blank">Conduktor &mdash; Kafka Tutorials</a></li>
+                <li><a href="https://github.com/apache/kafka" target="_blank">Apache Kafka on GitHub</a></li>
+            </ul>
+        </div>
     </section>
 
 </div>
