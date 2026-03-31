@@ -48,6 +48,88 @@
             color: #7f8c8d;
             font-size: 0.8em;
         }
+        .reveal .offset-bar {
+            display: inline-flex;
+            gap: 3px;
+            margin: 10px 0;
+        }
+        .reveal .offset-bar .cell {
+            width: 48px;
+            height: 42px;
+            background: #2c3e50;
+            border: 2px solid #34495e;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 0.85em;
+        }
+        .reveal .offset-bar .cell.active {
+            border-color: #e67e22;
+            background: #4a2c0a;
+            color: #e67e22;
+        }
+        .reveal .offset-bar .cell.committed {
+            border-color: #2ecc71;
+            background: #0e3d20;
+            color: #2ecc71;
+        }
+        .reveal .offset-bar .cell.unread {
+            opacity: 0.35;
+        }
+        .reveal .broker-card {
+            background: #1a1a2e;
+            border-radius: 8px;
+            padding: 14px 12px;
+            flex: 1;
+            max-width: 200px;
+            text-align: center;
+        }
+        .reveal .broker-card .partition {
+            padding: 6px 8px;
+            margin: 4px 0;
+            border-radius: 4px;
+            font-size: 0.65em;
+        }
+        .reveal .msg-card {
+            background: #1a1a2e;
+            border-radius: 10px;
+            max-width: 500px;
+            margin: 0 auto;
+            overflow: hidden;
+            border-top: 4px solid #e67e22;
+        }
+        .reveal .msg-card .msg-header {
+            padding: 12px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 0.9em;
+            border-bottom: 2px solid #2c3e50;
+        }
+        .reveal .msg-card .msg-field {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 20px;
+            border-bottom: 1px solid #2c3e50;
+            font-size: 0.75em;
+        }
+        .reveal .msg-card .msg-field:last-child {
+            border-bottom: none;
+        }
+        .reveal .visual-box {
+            background: #1a1a2e;
+            border-radius: 8px;
+            padding: 14px 18px;
+            border: 2px solid #34495e;
+            text-align: center;
+        }
+        .reveal .visual-arrow {
+            font-size: 1.4em;
+            color: #7f8c8d;
+            display: flex;
+            align-items: center;
+        }
     </style>
 </head>
 <body>
@@ -163,7 +245,26 @@
 
         <section>
             <h3>Brokers</h3>
-            <ul>
+            <div style="display: flex; gap: 12px; justify-content: center; margin: 15px 0;">
+                <div class="visual-box" style="border-color: #3498db; padding: 10px 14px;">
+                    <div style="font-size: 0.7em; font-weight: bold;" class="highlight-blue">Broker 1</div>
+                    <div style="font-size: 0.55em; color: #7f8c8d; margin-top: 4px;">orders P0<br>payments P1</div>
+                </div>
+                <div class="visual-box" style="border-color: #2ecc71; padding: 10px 14px;">
+                    <div style="font-size: 0.7em; font-weight: bold;" class="highlight-green">Broker 2</div>
+                    <div style="font-size: 0.55em; color: #7f8c8d; margin-top: 4px;">orders P1<br>payments P0</div>
+                </div>
+                <div class="visual-box" style="border-color: #e67e22; padding: 10px 14px;">
+                    <div style="font-size: 0.7em; font-weight: bold;" class="highlight-orange">Broker 3</div>
+                    <div style="font-size: 0.55em; color: #7f8c8d; margin-top: 4px;">orders P2<br>payments P2</div>
+                </div>
+            </div>
+            <div class="fragment" style="text-align: center; font-size: 0.6em; margin-bottom: 10px;">
+                <span style="background: #1a1a2e; border-radius: 6px; padding: 6px 14px; border: 1px solid #f1c40f; display: inline-block;">
+                    <span class="highlight-yellow">Client</span> &#8594; connects to any broker (<strong>bootstrap</strong>) &#8594; discovers entire cluster
+                </span>
+            </div>
+            <ul class="small">
                 <li class="fragment">A <strong>broker</strong> is a Kafka server that stores and serves messages</li>
                 <li class="fragment">Each broker is identified by a <strong>unique numeric ID</strong></li>
                 <li class="fragment">Each broker contains <strong>certain topic partitions</strong> (not all data)</li>
@@ -194,12 +295,20 @@
 
         <section>
             <h3>Offsets</h3>
-            <pre class="diagram">
-  Partition 0:  │ 0 │ 1 │ 2 │ 3 │ 4 │ 5 │ 6 │ 7 │
-                                          <span class="highlight-orange">▲</span>
-                                          <span class="highlight-orange">│</span>
-                                   <span class="highlight-orange">current offset</span>
-            </pre>
+            <div style="text-align: center; margin: 15px 0;">
+                <div style="font-size: 0.7em; color: #7f8c8d; margin-bottom: 6px;">Partition 0</div>
+                <div class="offset-bar">
+                    <div class="cell">0</div>
+                    <div class="cell">1</div>
+                    <div class="cell">2</div>
+                    <div class="cell">3</div>
+                    <div class="cell">4</div>
+                    <div class="cell active">5</div>
+                    <div class="cell unread">6</div>
+                    <div class="cell unread">7</div>
+                </div>
+                <div style="font-size: 0.65em; color: #e67e22; margin-top: 4px;">&#9650; current offset</div>
+            </div>
             <ul>
                 <li class="fragment">An <strong>offset</strong> is a unique sequential ID for each message in a partition</li>
                 <li class="fragment">Offsets are <strong>immutable</strong> &mdash; they never change</li>
@@ -210,16 +319,27 @@
 
         <section>
             <h3>Replication</h3>
-            <pre class="diagram">
-  Topic: orders (replication factor = 3)
-
-  <span class="highlight-blue">Broker 1</span>          <span class="highlight-green">Broker 2</span>          <span class="highlight-orange">Broker 3</span>
-  ┌───────────┐    ┌───────────┐    ┌───────────┐
-  │ P0 <span class="highlight-red">LEADER</span> │    │ P0 follow │    │ P0 follow │
-  │ P1 follow │    │ P1 <span class="highlight-red">LEADER</span> │    │ P1 follow │
-  │ P2 follow │    │ P2 follow │    │ P2 <span class="highlight-red">LEADER</span> │
-  └───────────┘    └───────────┘    └───────────┘
-            </pre>
+            <p class="small" style="color: #7f8c8d; margin-bottom: 10px;">Topic: <code>orders</code> &mdash; replication factor = 3</p>
+            <div style="display: flex; gap: 15px; justify-content: center; margin: 10px 0;">
+                <div class="broker-card" style="border-top: 3px solid #3498db;">
+                    <div style="font-size: 0.75em; font-weight: bold; margin-bottom: 8px;" class="highlight-blue">Broker 1</div>
+                    <div class="partition" style="background: #5c1a1a;"><span class="highlight-red">&#9733; P0 LEADER</span></div>
+                    <div class="partition" style="background: #2c3e50;">P1 follower</div>
+                    <div class="partition" style="background: #2c3e50;">P2 follower</div>
+                </div>
+                <div class="broker-card" style="border-top: 3px solid #2ecc71;">
+                    <div style="font-size: 0.75em; font-weight: bold; margin-bottom: 8px;" class="highlight-green">Broker 2</div>
+                    <div class="partition" style="background: #2c3e50;">P0 follower</div>
+                    <div class="partition" style="background: #5c1a1a;"><span class="highlight-red">&#9733; P1 LEADER</span></div>
+                    <div class="partition" style="background: #2c3e50;">P2 follower</div>
+                </div>
+                <div class="broker-card" style="border-top: 3px solid #e67e22;">
+                    <div style="font-size: 0.75em; font-weight: bold; margin-bottom: 8px;" class="highlight-orange">Broker 3</div>
+                    <div class="partition" style="background: #2c3e50;">P0 follower</div>
+                    <div class="partition" style="background: #2c3e50;">P1 follower</div>
+                    <div class="partition" style="background: #5c1a1a;"><span class="highlight-red">&#9733; P2 LEADER</span></div>
+                </div>
+            </div>
             <ul class="small">
                 <li class="fragment">Each partition has one <strong class="highlight-red">leader</strong> and N-1 <strong>followers</strong></li>
                 <li class="fragment"><strong>Producers and consumers</strong> only talk to the leader</li>
@@ -263,15 +383,29 @@
 
         <section>
             <h3>Message Anatomy</h3>
-            <pre class="diagram" style="margin: 0 auto; text-align: center;">
-┌─────────────────────────────────────┐
-│          <span class="highlight-orange">Kafka Message</span>               │
-├─────────────────────────────────────┤
-│  <span class="highlight-blue">Key</span>        (optional)    → bytes   │
-│  <span class="highlight-green">Value</span>      (required)    → bytes   │
-│  Timestamp  (auto/manual) → long    │
-│  Headers    (optional)    → K/V     │
-└─────────────────────────────────────┘</pre>
+            <div class="msg-card">
+                <div class="msg-header"><span class="highlight-orange">Kafka Message</span></div>
+                <div class="msg-field">
+                    <span><strong class="highlight-blue">Key</strong> <span style="color: #7f8c8d;">(optional)</span></span>
+                    <span style="color: #7f8c8d;">&#8594; bytes</span>
+                </div>
+                <div class="msg-field">
+                    <span><strong class="highlight-green">Value</strong> <span style="color: #7f8c8d;">(required)</span></span>
+                    <span style="color: #7f8c8d;">&#8594; bytes</span>
+                </div>
+                <div class="msg-field">
+                    <span><strong>Timestamp</strong> <span style="color: #7f8c8d;">(auto/manual)</span></span>
+                    <span style="color: #7f8c8d;">&#8594; long</span>
+                </div>
+                <div class="msg-field">
+                    <span><strong>Headers</strong> <span style="color: #7f8c8d;">(optional)</span></span>
+                    <span style="color: #7f8c8d;">&#8594; K/V</span>
+                </div>
+            </div>
+            <br>
+            <div class="fragment small" style="background: #1a1a2e; border-radius: 8px; padding: 12px 18px; display: inline-block; text-align: left; border-left: 3px solid #3498db;">
+                <strong>Example:</strong> key=<code class="highlight-blue">"account-123"</code> &nbsp; value=<code class="highlight-green">"{\"amount\": 100.00}"</code>
+            </div>
             <ul>
                 <li class="fragment">The <strong class="highlight-blue">key</strong> determines the target partition</li>
                 <li class="fragment">The <strong class="highlight-green">value</strong> is the actual data payload</li>
@@ -297,15 +431,27 @@ props.put(ProducerConfig.VALUE_SERIALIZER_CLASS_CONFIG,
 
         <section>
             <h3>Partitioning Strategy</h3>
-            <pre class="diagram">
-  Key = null  →  <span class="highlight-orange">Round Robin / Sticky</span> (distributes evenly)
-
-  Key ≠ null  →  <span class="highlight-green">hash(key) % num_partitions</span> (deterministic)
-            </pre>
+            <div style="display: flex; gap: 30px; justify-content: center; margin: 15px 0;">
+                <div class="visual-box" style="border-color: #e67e22; flex: 1; max-width: 250px;">
+                    <div style="font-size: 0.8em; font-weight: bold; margin-bottom: 6px;" class="highlight-orange">Key = null</div>
+                    <div style="font-size: 0.7em;">Round Robin / Sticky</div>
+                    <div style="font-size: 0.6em; color: #7f8c8d; margin-top: 4px;">distributes evenly</div>
+                </div>
+                <div class="visual-box" style="border-color: #2ecc71; flex: 1; max-width: 250px;">
+                    <div style="font-size: 0.8em; font-weight: bold; margin-bottom: 6px;" class="highlight-green">Key &ne; null</div>
+                    <div style="font-size: 0.7em;"><code>hash(key) % N</code></div>
+                    <div style="font-size: 0.6em; color: #7f8c8d; margin-top: 4px;">deterministic</div>
+                </div>
+            </div>
+            <div class="fragment" style="background: #1a1a2e; border-radius: 8px; padding: 14px 20px; margin: 10px auto; max-width: 520px; font-size: 0.65em; text-align: left; border-left: 3px solid #2ecc71;">
+                <strong>Example</strong> &mdash; topic with 3 partitions:<br>
+                <code class="highlight-blue">"account-1"</code> &#8594; hash &#8594; <strong>P0</strong> &nbsp;&nbsp;
+                <code class="highlight-blue">"account-2"</code> &#8594; hash &#8594; <strong>P2</strong> &nbsp;&nbsp;
+                <code class="highlight-blue">"account-1"</code> &#8594; hash &#8594; <strong>P0</strong> &#10003;
+            </div>
             <ul>
                 <li class="fragment">Same key <strong>always goes to the same partition</strong></li>
                 <li class="fragment">This guarantees <strong>ordering per key</strong></li>
-                <li class="fragment">Example: all events for <code>account-123</code> go to the same partition</li>
             </ul>
         </section>
 
@@ -339,15 +485,31 @@ props.put(ProducerConfig.VALUE_SERIALIZER_CLASS_CONFIG,
 
         <section>
             <h3>Producer Retries &amp; Idempotency</h3>
-            <ul>
+            <div style="display: flex; align-items: center; justify-content: center; gap: 8px; margin: 15px 0; font-size: 0.65em;">
+                <div class="visual-box" style="border-color: #3498db; padding: 8px 12px;">
+                    <span class="highlight-blue">Producer</span><br>send()
+                </div>
+                <span class="visual-arrow">&#8594;</span>
+                <div class="visual-box" style="border-color: #e74c3c; padding: 8px 12px;">
+                    <span class="highlight-red">&#9888; Fail</span>
+                </div>
+                <span class="visual-arrow">&#8594;</span>
+                <div class="visual-box" style="border-color: #f1c40f; padding: 8px 12px;">
+                    <span class="highlight-yellow">Retry</span><br>automatic
+                </div>
+                <span class="visual-arrow">&#8594;</span>
+                <div class="visual-box" style="border-color: #2ecc71; padding: 8px 12px;">
+                    <span class="highlight-green">&#10003; Success</span><br>ack received
+                </div>
+            </div>
+            <ul class="small">
                 <li class="fragment">On transient failures, producers <strong>automatically retry</strong></li>
                 <li class="fragment"><code>retries</code> = Integer.MAX_VALUE (default in Kafka 3.x+)</li>
                 <li class="fragment"><code>delivery.timeout.ms</code> = 120000 (2 min upper bound)</li>
             </ul>
-            <br><br>
-            <div class="fragment">
-                <p><strong class="highlight-green">Idempotent Producer</strong></p>
-                <p class="small">With <code>enable.idempotence=true</code>, Kafka deduplicates retried messages.<br>
+            <div class="fragment" style="background: #1a1a2e; border-radius: 8px; padding: 12px 18px; margin-top: 12px; border-left: 3px solid #2ecc71; text-align: left;">
+                <p style="margin: 0; font-size: 0.7em;"><strong class="highlight-green">Idempotent Producer</strong> &mdash;
+                With <code>enable.idempotence=true</code>, Kafka deduplicates retried messages.<br>
                 No duplicates even if the producer retries sending.</p>
             </div>
         </section>
@@ -414,11 +576,23 @@ while (true) {
 
         <section>
             <h3>Offset Management</h3>
-            <pre class="diagram">
-  Partition 0:  │ 0 │ 1 │ 2 │ 3 │ 4 │ 5 │ 6 │ 7 │
-                              <span class="highlight-green">▲</span>           <span class="highlight-orange">▲</span>
-                       <span class="highlight-green">committed offset</span>   <span class="highlight-orange">current position</span>
-            </pre>
+            <div style="text-align: center; margin: 15px 0;">
+                <div style="font-size: 0.7em; color: #7f8c8d; margin-bottom: 6px;">Partition 0</div>
+                <div class="offset-bar">
+                    <div class="cell">0</div>
+                    <div class="cell">1</div>
+                    <div class="cell committed">2</div>
+                    <div class="cell">3</div>
+                    <div class="cell">4</div>
+                    <div class="cell active">5</div>
+                    <div class="cell unread">6</div>
+                    <div class="cell unread">7</div>
+                </div>
+                <div style="display: flex; justify-content: center; gap: 30px; margin-top: 4px; font-size: 0.6em;">
+                    <span class="highlight-green">&#9650; committed offset</span>
+                    <span class="highlight-orange">&#9650; current position</span>
+                </div>
+            </div>
             <ul class="small">
                 <li class="fragment"><strong class="highlight-green">Committed offset</strong>: last offset confirmed as processed</li>
                 <li class="fragment"><strong class="highlight-orange">Current position</strong>: where the consumer is reading now</li>
@@ -485,15 +659,36 @@ while (true) {
 
         <section>
             <h3>Rebalancing</h3>
-            <p class="left">A <strong>rebalance</strong> occurs when:</p>
-            <ul>
+            <div style="display: flex; gap: 20px; justify-content: center; align-items: center; margin: 10px 0;">
+                <div class="visual-box" style="border-color: #2ecc71; flex: 1; max-width: 200px;">
+                    <div style="font-size: 0.7em; font-weight: bold; margin-bottom: 6px;" class="highlight-green">Before</div>
+                    <div style="font-size: 0.6em; text-align: left;">
+                        C1 &#8592; P0<br>
+                        C2 &#8592; P1<br>
+                        C3 &#8592; P2
+                    </div>
+                </div>
+                <div style="text-align: center;">
+                    <div style="font-size: 0.6em; color: #e74c3c; margin-bottom: 4px;">C3 crashes &#9888;</div>
+                    <div class="visual-arrow">&#8594;</div>
+                    <div style="font-size: 0.55em; color: #f1c40f; margin-top: 4px;">rebalance</div>
+                </div>
+                <div class="visual-box" style="border-color: #e67e22; flex: 1; max-width: 200px;">
+                    <div style="font-size: 0.7em; font-weight: bold; margin-bottom: 6px;" class="highlight-orange">After</div>
+                    <div style="font-size: 0.6em; text-align: left;">
+                        C1 &#8592; P0<br>
+                        C2 &#8592; P1, <strong>P2</strong>
+                    </div>
+                </div>
+            </div>
+            <p class="left small" style="margin-top: 15px;">A <strong>rebalance</strong> occurs when:</p>
+            <ul class="small">
                 <li class="fragment">A consumer <strong>joins</strong> the group</li>
                 <li class="fragment">A consumer <strong>leaves</strong> the group (or crashes)</li>
                 <li class="fragment">A consumer is considered <strong>dead</strong> (missed heartbeat)</li>
                 <li class="fragment">New partitions are <strong>added</strong> to the topic</li>
             </ul>
-            <br><br>
-            <p class="fragment small" style="color:#e74c3c;">
+            <p class="fragment small" style="color:#e74c3c; margin-top: 10px;">
                 During a rebalance, consumers <strong>stop reading</strong> briefly.
             </p>
         </section>
